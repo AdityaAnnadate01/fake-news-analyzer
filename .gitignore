@@ -13,3 +13,6 @@ data/*.csv
 models/*.joblib
 .DS_Store
 .idea/
+
+# Local databases
+*.db

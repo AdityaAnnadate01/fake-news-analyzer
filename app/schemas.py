@@ -1,7 +1,8 @@
 """Request and response shapes for the API (FastAPI turns these into Swagger docs)."""
+from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PredictRequest(BaseModel):
@@ -22,3 +23,47 @@ class PredictResponse(BaseModel):
     word_count: int
     disclaimer: str
     top_signals: list[Signal] = []
+
+
+class IngestRequest(BaseModel):
+    query: str = Field("politics", min_length=1, max_length=200, description="Search term")
+    limit: int = Field(20, ge=1, le=50, description="How many articles to fetch")
+
+
+class IngestResponse(BaseModel):
+    fetched: int
+    added: int
+    duplicates: int
+    too_short: int
+
+
+class ArticleOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    source: str
+    title: str
+    url: str
+    published_at: datetime | None
+    model_label: str
+    prob_real: float
+    prob_fake: float
+    human_label: str | None
+
+
+class ArticleDetail(ArticleOut):
+    body: str
+
+
+class LabelRequest(BaseModel):
+    label: Literal["fake", "real"]
+
+
+class StatsResponse(BaseModel):
+    total: int
+    reviewed: int
+    model_labels: dict[str, int]
+    human_labels: dict[str, int]
+    # Share of reviewed articles where the model agreed with the human
+    # (articles the model called "uncertain" are not counted).
+    agreement_rate: float | None
