@@ -126,6 +126,9 @@ The full analysis is in [`reports/analysis.md`](reports/analysis.md). Three resu
 3. **Those cues are about writing style.** Words pushing toward *fake* include `video`, `featured image`, `getty images`, `watch` and `read` (blog and web formatting). Words pushing toward *real* include `said`, weekday names, `spokesman` and `reporters` (formal news-reporting conventions).
 
 The model mostly learns whether an article reads like a wire-service report or like a web blog. Performance on articles from other sources has not been measured here and is likely to be lower.
+## Live-article check
+
+To test generalisation, I ingested 188 recent articles from the Guardian, a mainstream newspaper, and scored them with the trained model. The model labelled 111 (59%) as fake, 43 (23%) as real and 34 (18%) as uncertain. A detector that judged factual reliability would be expected to flag very few of these. No labelled ground truth was available, and the articles came from hand-picked search queries, so this is evidence of poor transfer rather than a measured error rate. Together with the dataset analysis above, it shows the classifier mainly recognises the writing style of its training sources.
 ## Limitations
 
 - **Not a fact-checker.** The model learns the style and topics of the training articles. A true article written in an unusual style can be flagged, and a false one written in a wire-service style can pass.
