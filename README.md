@@ -108,15 +108,24 @@ docker run -p 8000:8000 fake-news-analyzer
 
 ## Results
 
-<!-- Fill these in from YOUR run. Do not copy numbers from anywhere else. -->
+Logistic regression on TF-IDF features (single words and two-word phrases), trained on 30,701 articles and evaluated on 7,676 held-out articles (stratified 80/20 split). Short and duplicate articles were removed first (44,898 → 38,377 articles).
 
-| Model | Accuracy | Macro F1 |
-|---|---|---|
-| Logistic regression | _from models/metrics.json_ | _..._ |
-| Random forest | _..._ | _..._ |
+| Class | Precision | Recall | F1 |
+|---|---|---|---|
+| Fake | 0.99 | 0.97 | 0.98 |
+| Real | 0.98 | 0.99 | 0.98 |
 
-Leakage experiment: see [`reports/analysis.md`](reports/analysis.md).
+Accuracy 0.98, macro F1 0.98. Of 3,437 fake test articles, 3,335 were classified correctly and 102 were called real. Of 4,239 real articles, 4,207 were classified correctly and 32 were called fake. Full metrics are in [`models/metrics.json`](models/metrics.json).
 
+## Findings: why 0.98 does not mean "detects fake news"
+
+The full analysis is in [`reports/analysis.md`](reports/analysis.md). Three results change how the score should be read:
+
+1. **The dataset's `subject` column alone predicts the label perfectly.** A model given only that column, with no article text, scores 1.0000 accuracy. Every subject appears in only one class (for example, `politicsNews` and `worldnews` are all real; `News`, `politics`, `left-news`, `US_News` and `Government News` are all fake). In addition, 91.6% of real articles start with a wire-service dateline, against 0.0% of fake ones. The labels therefore appear to reflect which publishers and sections the articles came from, not whether each claim was checked.
+2. **Removing known tells barely changes the score.** Accuracy was 0.9891 on raw text and 0.9825 after removing datelines, URLs and the agency name, so the model finds other cues.
+3. **Those cues are about writing style.** Words pushing toward *fake* include `video`, `featured image`, `getty images`, `watch` and `read` (blog and web formatting). Words pushing toward *real* include `said`, weekday names, `spokesman` and `reporters` (formal news-reporting conventions).
+
+The model mostly learns whether an article reads like a wire-service report or like a web blog. Performance on articles from other sources has not been measured here and is likely to be lower.
 ## Limitations
 
 - **Not a fact-checker.** The model learns the style and topics of the training articles. A true article written in an unusual style can be flagged, and a false one written in a wire-service style can pass.
