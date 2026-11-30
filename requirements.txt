@@ -1,0 +1,8 @@
+# Runtime dependencies (what the API needs).
+# After your first successful training run, pin exact versions, e.g. run
+#   pip freeze
+# and copy the lines for these packages, so training and serving always match.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+scikit-learn>=1.3
+joblib>=1.3
