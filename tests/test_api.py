@@ -41,3 +41,10 @@ def test_missing_model_returns_503(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "MODEL_PATH", tmp_path / "nope.joblib")
     load_model.cache_clear()
     assert client.post("/predict", json={"text": REAL_TEXT}).status_code == 503
+
+
+def test_index_page_is_served():
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+    assert "Fake News Analyzer" in r.text

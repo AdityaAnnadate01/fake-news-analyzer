@@ -2,6 +2,8 @@
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -37,6 +39,15 @@ app = FastAPI(
     ),
     lifespan=lifespan,
 )
+
+STATIC_DIR = config.PROJECT_ROOT / "app" / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def index():
+    """The review page (Bootstrap + Chart.js)."""
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health")
