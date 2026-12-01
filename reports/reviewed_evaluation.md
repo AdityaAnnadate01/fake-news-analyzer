@@ -1,14 +1,14 @@
 # Evaluation on human-reviewed articles
 
-Articles reviewed: **33**
+Articles reviewed: **36**
 
 | You said | Model: fake | Model: real | Model: uncertain |
 |---|---|---|---|
-| real | 7 | 14 | 0 |
-| fake | 8 | 2 | 2 |
+| real | 8 | 25 | 3 |
 
-- Model called it uncertain: 6.1%
-- Accuracy on articles the model committed to: 71.0%
-- False-alarm rate (you said real, model said fake): 33.3%
-- Miss rate (you said fake, model said real): 16.7%
+- Model called it uncertain: 8.3%
+- Accuracy on articles the model committed to: 75.8%
+- False-alarm rate (you said real, model said fake): 22.2%
+- Miss rate (you said fake, model said real): n/a
 
+> Only 'real' labels so far, so this cannot measure how well the model handles the other class.
