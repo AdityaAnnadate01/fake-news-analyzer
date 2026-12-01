@@ -32,6 +32,7 @@ def ingest_articles(session: Session, articles: list[dict]) -> dict:
                 title=a["title"],
                 body=a["body"],
                 published_at=a["published_at"],
+                section=a.get("section"),
                 model_label=result["label"],
                 prob_real=result["probability_real"],
                 prob_fake=result["probability_fake"],

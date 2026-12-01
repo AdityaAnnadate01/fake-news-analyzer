@@ -45,6 +45,7 @@ class ArticleOut(BaseModel):
     title: str
     url: str
     published_at: datetime | None
+    section: str | None
     model_label: str
     prob_real: float
     prob_fake: float
@@ -59,6 +60,15 @@ class LabelRequest(BaseModel):
     label: Literal["fake", "real"]
 
 
+class SectionStats(BaseModel):
+    section: str
+    total: int
+    fake: int
+    real: int
+    uncertain: int
+    fake_rate: float  # share of this section's articles the model called fake
+
+
 class StatsResponse(BaseModel):
     total: int
     reviewed: int
@@ -67,3 +77,4 @@ class StatsResponse(BaseModel):
     # Share of reviewed articles where the model agreed with the human
     # (articles the model called "uncertain" are not counted).
     agreement_rate: float | None
+    by_section: list[SectionStats]

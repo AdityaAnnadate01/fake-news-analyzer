@@ -130,10 +130,32 @@ def stats(session: Session = Depends(get_session)):
             Article.human_label.is_not(None), Article.model_label == Article.human_label
         )
     ) or 0
+    rows = session.execute(
+        select(Article.section, Article.model_label, func.count(Article.id)).group_by(
+            Article.section, Article.model_label
+        )
+    ).all()
+    sections: dict[str, dict[str, int]] = {}
+    for section, label, n in rows:
+        bucket = sections.setdefault(section or "unknown", {"fake": 0, "real": 0, "uncertain": 0})
+        bucket[label] = bucket.get(label, 0) + n
+    by_section = [
+        {
+            "section": name,
+            "total": sum(c.values()),
+            "fake": c["fake"],
+            "real": c["real"],
+            "uncertain": c["uncertain"],
+            "fake_rate": round(c["fake"] / sum(c.values()), 4),
+        }
+        for name, c in sections.items()
+    ]
+    by_section.sort(key=lambda s: s["total"], reverse=True)
     return {
         "total": total,
         "reviewed": reviewed,
         "model_labels": model_labels,
         "human_labels": human_labels,
         "agreement_rate": round(agreed / decided, 4) if decided else None,
+        "by_section": by_section,
     }

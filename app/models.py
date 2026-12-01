@@ -23,6 +23,7 @@ class Article(Base):
     title: Mapped[str] = mapped_column(Text)
     body: Mapped[str] = mapped_column(Text)
     published_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    section: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     fetched_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
     # What the model predicted when the article was ingested

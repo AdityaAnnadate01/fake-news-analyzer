@@ -40,6 +40,7 @@ def parse_results(payload: dict) -> list[dict]:
                 "title": item.get("webTitle", ""),
                 "body": body,
                 "published_at": _parse_date(item.get("webPublicationDate")),
+                "section": item.get("sectionName"),
             }
         )
     return articles

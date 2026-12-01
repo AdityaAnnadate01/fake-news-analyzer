@@ -127,8 +127,25 @@ The full analysis is in [`reports/analysis.md`](reports/analysis.md). Three resu
 
 The model mostly learns whether an article reads like a wire-service report or like a web blog. Performance on articles from other sources has not been measured here and is likely to be lower.
 ## Live-article check
+## Live-article check
 
-To test generalisation, I ingested 188 recent articles from the Guardian, a mainstream newspaper, and scored them with the trained model. The model labelled 111 (59%) as fake, 43 (23%) as real and 34 (18%) as uncertain. A detector that judged factual reliability would be expected to flag very few of these. No labelled ground truth was available, and the articles came from hand-picked search queries, so this is evidence of poor transfer rather than a measured error rate. Together with the dataset analysis above, it shows the classifier mainly recognises the writing style of its training sources.
+To test how the model transfers, I ingested 233 recent articles from the Guardian, a mainstream newspaper, and scored them with the trained model (articles came from hand-chosen search queries, not a random sample). Overall the model labelled 114 (49%) as fake, 73 (31%) as real and 46 (20%) as uncertain.
+
+The result depends strongly on article type (sections with at least 10 articles shown; the `/stats` endpoint gives all sections):
+
+| Guardian section | Articles | Labelled fake |
+|---|---|---|
+| Australia news | 25 | 12% |
+| World news | 23 | 13% |
+| Business | 11 | 18% |
+| US news | 14 | 29% |
+| Technology | 13 | 31% |
+| Politics | 11 | 36% |
+| Opinion | 24 | 75% |
+| Sport | 23 | 78% |
+| Football | 11 | 82% |
+
+Grouping sections by hand, 15% of 67 news-reporting articles (Australia, World, UK, US news) were labelled fake, against 84% of 86 articles from opinion, sport, football, culture, TV and radio, books, music and film. The model therefore behaves mostly as a genre and style detector: formal news reports resemble the "real" training articles, and opinion, sport and review writing resembles the "fake" ones. No ground-truth labels were available, so these are model outputs and not error rates, and most sections contain too few articles for firm conclusions.
 ## Limitations
 
 - **Not a fact-checker.** The model learns the style and topics of the training articles. A true article written in an unusual style can be flagged, and a false one written in a wire-service style can pass.

@@ -11,6 +11,7 @@ PAYLOAD = {
                 "webTitle": "An example headline",
                 "webUrl": "https://www.theguardian.com/politics/2026/nov/29/example",
                 "webPublicationDate": "2026-11-29T10:30:00Z",
+                "sectionName": "Politics",
                 "fields": {"bodyText": "Some article text."},
             },
             {"id": "no-body", "webTitle": "No body", "fields": {}},
@@ -26,6 +27,7 @@ def test_parse_results_keeps_only_items_with_id_and_body():
     a = articles[0]
     assert a["external_id"] == "politics/2026/nov/29/example"
     assert a["title"] == "An example headline"
+    assert a["section"] == "Politics"
     assert a["published_at"].year == 2026 and a["published_at"].tzinfo is None
 
 

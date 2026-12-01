@@ -12,9 +12,9 @@ from app.main import app  # noqa: E402
 from tests.conftest import FAKE_TEXT, REAL_TEXT  # noqa: E402
 
 ARTICLES = [
-    {"external_id": "a1", "url": "u1", "title": "Real one", "body": REAL_TEXT, "published_at": None},
-    {"external_id": "a2", "url": "u2", "title": "Fake one", "body": FAKE_TEXT, "published_at": None},
-    {"external_id": "a3", "url": "u3", "title": "Too short", "body": "far too short", "published_at": None},
+    {"external_id": "a1", "url": "u1", "title": "Real one", "body": REAL_TEXT, "published_at": None, "section": "Politics"},
+    {"external_id": "a2", "url": "u2", "title": "Fake one", "body": FAKE_TEXT, "published_at": None, "section": "Sport"},
+    {"external_id": "a3", "url": "u3", "title": "Too short", "body": "far too short", "published_at": None, "section": "Politics"},
 ]
 
 
@@ -95,3 +95,11 @@ def test_label_unknown_article_returns_404(client):
 def test_invalid_label_value_returns_422(client):
     client.post("/ingest", json={})
     assert client.post("/articles/1/label", json={"label": "maybe"}).status_code == 422
+
+
+def test_stats_breaks_down_model_labels_by_section(client):
+    client.post("/ingest", json={})
+    by_section = {s["section"]: s for s in client.get("/stats").json()["by_section"]}
+    assert by_section["Politics"]["total"] == 1 and by_section["Politics"]["fake_rate"] == 0.0
+    assert by_section["Sport"]["total"] == 1 and by_section["Sport"]["fake_rate"] == 1.0
+    assert client.get("/articles").json()[0]["section"] in {"Politics", "Sport"}
