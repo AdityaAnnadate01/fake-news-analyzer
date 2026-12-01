@@ -1,0 +1,48 @@
+# Start everything:        docker compose up --build
+# Train the model (once):  docker compose --profile train run --rm trainer
+#
+# The model is trained INSIDE the same image family that serves it, so the
+# scikit-learn versions always match (a model saved by one version can fail
+# to load in another).
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: news
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-news_dev_password}
+      POSTGRES_DB: news
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U news -d news"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      target: api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://news:${POSTGRES_PASSWORD:-news_dev_password}@db:5432/news
+      GUARDIAN_API_KEY: ${GUARDIAN_API_KEY:-}
+    volumes:
+      - ./models:/code/models:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  trainer:
+    build:
+      context: .
+      target: trainer
+    profiles: ["train"]
+    volumes:
+      - ./data:/code/data:ro
+      - ./models:/code/models
+
+volumes:
+  pgdata:

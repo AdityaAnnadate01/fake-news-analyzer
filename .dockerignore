@@ -2,9 +2,12 @@ venv/
 .venv/
 __pycache__/
 .git/
+.github/
+.env
+*.db
 data/
+models/
 tests/
 reports/
 analysis/
-training/
 .pytest_cache/
