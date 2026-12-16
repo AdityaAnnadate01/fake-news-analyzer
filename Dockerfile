@@ -16,6 +16,7 @@ COPY training ./training
 CMD ["python", "-m", "training.train"]
 
 FROM base AS api
+COPY models ./models
 # Run as a normal user, not root. /code stays writable so the SQLite fallback still works.
 RUN useradd --create-home appuser && chown appuser /code
 USER appuser

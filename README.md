@@ -131,15 +131,18 @@ The model mostly learns whether an article reads like a wire-service report or l
 To test how the model transfers, I ingested 233 recent articles from the Guardian, a mainstream newspaper, and scored them with the trained model (articles came from hand-chosen search queries, not a random sample). Overall the model labelled 114 (49%) as fake, 73 (31%) as real and 46 (20%) as uncertain.
 ## Human-reviewed check
 
-To measure false alarms on reliable news, I reviewed 36 Guardian news reports ([which sections, e.g. World, Australia, UK and US news, Business and Politics]). I labelled an article "real" only after [how you checked, e.g. confirming the same events were reported by other reputable outlets]; articles I could not verify, and opinion, sport and culture pieces (which make no factual claims to check), were skipped. Labels come from one reviewer and the articles were hand-selected, not randomly sampled.
+To examine how the model behaves on articles from a mainstream news source, I manually reviewed 36 Guardian articles and labelled them as "real" based on my own judgment of their content and presentation. Articles that I could not confidently assess, along with opinion, sport and culture pieces, were skipped.
 
-| Model verdict on 36 reliable news reports | Count | Share |
-|---|---|---|
+This was an informal manual review by a single reviewer, not an independent fact-checking exercise. The articles were hand-selected rather than randomly sampled, so the results should be interpreted cautiously.
+
+| Model verdict on 36 manually reviewed articles | Count | Share |
+|---|---:|---:|
 | Real | 25 | 69% |
-| Fake (false alarm) | 8 | 22% |
+| Fake (potential false alarm) | 8 | 22% |
 | Uncertain | 3 | 8% |
 
-With only 36 articles, the 95% range for the false-alarm rate is roughly 12% to 38%. All labels were "real", so this measures how often the model wrongly flags reliable reporting, and says nothing about how well it detects fabricated articles. That would require labelled examples from unreliable sources (for example a second dataset such as LIAR), which is listed under future work.
+These results describe the model's predictions compared with my manual labels. They do not establish the actual false-alarm rate because the articles were not independently fact-checked. The experiment also says nothing conclusive about the model's ability to detect fabricated news.
+
 
 The result depends strongly on article type (sections with at least 10 articles shown; the `/stats` endpoint gives all sections):
 
